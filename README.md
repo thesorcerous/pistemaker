@@ -3,12 +3,22 @@
 My Ski Run: a puzzle game about making a ski run, on a mountain of hexagons, for children and grown-ups. Drive the piste basher
 from the valley up to the hut, past coins, gems and stars. Then press GO, and a skier goes down the run you made.
 
-- `beta/` is the test version. Every level is open. There is no main version yet.
-- The game is one HTML file, `index.html`, with nothing to install and nothing sent over the network. The other files in the
+- [Main version](https://thesorcerous.github.io/pistemaker/main/), in `main/`. Finishing a level opens the next one. Grown-ups
+  can open every level by pressing and holding "Pick a level" for 3 seconds.
+- [Test version](https://thesorcerous.github.io/pistemaker/beta/), in `beta/`. New things are tried here first. Every level is
+  open, and the icon says TEST.
+- Each version is one HTML file, `index.html`, with nothing to install and nothing sent over the network. The other files in its
   folder are only for adding it to a home screen and playing offline.
 - Plain ES2015, so it runs on older iPhones and iPads.
-- Names typed in on the Names screen, and progress, stay on the device. The first time, the game looks for names already typed in
-  on the cable car game or My Railway, if they are on the same website. It only reads them.
+- Names typed in on the Names screen, and progress, stay on the device, and each version keeps its own. The first time, the game
+  looks for names already typed in on the other version, the cable car game or My Railway, if they are on the same website. It
+  only reads them.
+
+## From the test version to the main one
+
+`node tools/promote.js` makes `main/index.html` from `beta/index.html`. It is the same game, but levels open one at a time, it has
+its own progress and names, and it does not say "Test version". Run the tests on `beta` first, and on `main` afterwards. The icons,
+`manifest.webmanifest` and `sw.js` in `main/` are the main version's own, and stay as they are.
 
 ## The rules
 

@@ -147,14 +147,14 @@ header{display:flex;align-items:center;gap:10px;padding:7px 12px;background:var(
 </div>
 <div class="ov on" id="title">
  <canvas id="tcv" aria-hidden="true"></canvas>
- <div class="top"><h1 id="ttl">My Ski Run</h1><p class="tag" id="ttag">Test version</p></div>
+ <div class="top"><h1 id="ttl">My Ski Run</h1><p class="tag">Test version</p></div>
  <div class="bot">
   <p class="sub">Make the run. Ski it for points!</p>
   <div class="row"><button class="pill" id="play">Play</button></div>
   <div class="row"><button class="pill alt sm" id="pick">Levels</button><button class="pill alt sm" id="namesb">Names</button></div>
  </div>
 </div>
-<div class="ov dim" id="levels"><div class="card"><h2>Pick a level</h2><div id="lvlgrid"></div><div class="row" style="margin-top:16px"><button class="pill alt" id="lvclose">Back</button></div></div></div>
+<div class="ov dim" id="levels"><div class="card"><h2 id="lvh">Pick a level</h2><div id="lvlgrid"></div><div class="row" style="margin-top:16px"><button class="pill alt" id="lvclose">Back</button></div></div></div>
 <div class="ov dim" id="modal"><div class="card" id="mcard"></div></div>
 <script>
 /* My Ski Run: drive the piste basher from the valley to the summit, then ski the run it made.
@@ -768,18 +768,20 @@ function runLayer(R,n){                                   // the first n hexagon
  return rl;
 }
 /* ---------- what is kept on this device ---------- */
-const TESTING=true;                                       // the test version: every level is open
-const SAVE_KEY='my-ski-run-v1',NAMES_KEY='my-ski-run-names';
-let save={prog:{},stars:{},best:{},seen:{},muted:false,cur:null,turn:0,run:null};
+// In the test version every level is open. In the main version finishing a level opens the next one, and holding "Pick a level"
+// for 3 seconds opens them all (save.all). Each version keeps its own progress and names, so neither can upset the other.
+const TESTING=true;                                       // tools/promote.js turns this off when it makes the main version
+const SAVE_KEY=TESTING?'my-ski-run-v1':'my-ski-run-main-v1',NAMES_KEY=TESTING?'my-ski-run-names':'my-ski-run-main-names';
+let save={prog:{},stars:{},best:{},seen:{},muted:false,all:false,cur:null,turn:0,run:null};
 try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&typeof s==='object')save=Object.assign(save,s)}catch(e){}
 for(const k of ['prog','stars','best','seen'])if(!save[k]||typeof save[k]!=='object')save[k]={};
 const persist=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}};
-const prog=s=>save.prog[s]||1,endless=s=>s===MIX,stageOpen=s=>TESTING||s===1||prog(s-1)>LEVELS[s-1].length;
-const levelOpen=(s,l)=>l>=1&&(endless(s)||l<=LEVELS[s].length)&&(TESTING||(stageOpen(s)&&l<=prog(s)));
+const prog=s=>save.prog[s]||1,endless=s=>s===MIX,stageOpen=s=>TESTING||save.all||s===1||prog(s-1)>LEVELS[s-1].length;
+const levelOpen=(s,l)=>l>=1&&(endless(s)||l<=LEVELS[s].length)&&(TESTING||save.all||(stageOpen(s)&&l<=prog(s)));
 // Names live only in this browser's storage on this device. Nothing in this page sends data anywhere.
-// The first time, it looks for the names already typed in on the cable car game or My Railway (it only reads them).
+// The first time, it looks for the names already typed in on the other version, the cable car game or My Railway (it only reads them).
 let names={me:'',friends:[]};
-try{for(const k of [NAMES_KEY,'my-mountain-names','my-railway-names']){const n=JSON.parse(localStorage.getItem(k));if(n&&typeof n==='object'){names={me:String(n.me||''),friends:Array.isArray(n.friends)?n.friends.map(String):[]};break}}}catch(e){}
+try{for(const k of [NAMES_KEY,'my-ski-run-main-names','my-ski-run-names','my-mountain-names','my-railway-names']){const n=JSON.parse(localStorage.getItem(k));if(n&&typeof n==='object'){names={me:String(n.me||''),friends:Array.isArray(n.friends)?n.friends.map(String):[]};break}}}catch(e){}
 const cleanName=s=>String(s||'').replace(/[<>&"'`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,14);
 function roster(){const a=[];for(const n of [names.me].concat(names.friends)){const c=cleanName(n);if(c&&!a.includes(c))a.push(c)}return a}
 const COATS=['#e5352b','#1d7fe0','#ffab00','#8e44c9','#19a35b','#ff5f8f','#00a6b4','#f2711c'];
@@ -1251,7 +1253,7 @@ function picture(kind){
 }
 function showNames(){showModal('<h2>Names</h2><label class="fld">Your name<input id="nmMe" maxlength="14" autocomplete="off" value="'+esc(cleanName(names.me))+'"></label><label class="fld">Friends (one per line)<textarea id="nmFr" rows="5" autocomplete="off">'+esc(names.friends.map(cleanName).filter(Boolean).join('\n'))+'</textarea></label><p class="note">Everyone takes turns to ski. The names are kept only in this browser on this device, and are never sent anywhere.</p><div class="row"><button class="pill alt" data-a="close">Back</button><button class="pill" data-a="savenames">Save</button></div>')}
 function showLevels(){
- let h='';for(let s=1;s<=MIX;s++){h+='<h3 class="sh">'+(endless(s)?STAGES[s]:'Stage '+s+': '+STAGES[s])+'</h3>';if(!stageOpen(s)){h+='<p class="lk">Finish stage '+(s-1)+' to open this one</p>';continue}
+ $('lvh').textContent='Pick a level';let h='';for(let s=1;s<=MIX;s++){h+='<h3 class="sh">'+(endless(s)?STAGES[s]:'Stage '+s+': '+STAGES[s])+'</h3>';if(!stageOpen(s)){h+='<p class="lk">Finish stage '+(s-1)+' to open this one</p>';continue}
   if(endless(s))h+='<p class="lk">A new mountain every time</p>';h+='<div class="lg">';const hi=endless(s)?Math.max(12,prog(s)+4):LEVELS[s].length;
   for(let l=1;l<=hi;l++){const n=save.stars[s+'-'+l]||0;h+='<button class="lb'+(L&&L.s===s&&L.l===l?' cur':'')+'" data-s="'+s+'" data-l="'+l+'"'+(levelOpen(s,l)?'':' disabled')+' aria-label="Level '+l+(n?', '+plural(n,'star'):'')+'">'+l+'<small>'+(n?'\u2605'.repeat(n)+'\u2606'.repeat(5-n):'')+'</small></button>'}h+='</div>'}
  $('lvlgrid').innerHTML=h;$('levels').classList.add('on');const c=$('lvlgrid').querySelector('.cur');if(c)c.scrollIntoView({block:'center'});
@@ -1262,6 +1264,9 @@ $('mcard').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
  closeModal();if(a==='again')stopSki();else if(a==='next')nextLevel()});
 $('lvlgrid').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b||b.disabled)return;$('levels').classList.remove('on');$('title').classList.remove('on');save.run=null;loadLevel(+b.dataset.s,+b.dataset.l)});
 $('lvclose').onclick=()=>$('levels').classList.remove('on');
+let holdT=0;                                              // for grown-ups: hold "Pick a level" for 3 seconds to open every level
+on($('lvh'),'pointerdown',()=>{clearTimeout(holdT);holdT=setTimeout(()=>{save.all=true;persist();showLevels();$('lvh').textContent='All levels open';sfx.win()},3000)});
+['pointerup','pointerleave','pointercancel'].forEach(t=>on($('lvh'),t,()=>clearTimeout(holdT)));
 $('play').onclick=()=>{ac();$('title').classList.remove('on');play()};
 $('pick').onclick=()=>{ac();showLevels()};
 $('namesb').onclick=()=>{ac();showNames()};
@@ -1290,7 +1295,7 @@ addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.prev
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hushEngines()});
 addEventListener('resize',resize);if(window.ResizeObserver)try{new ResizeObserver(resize).observe($('stage'))}catch(e){}
 
-drawSnd();setTitle();if(!TESTING)$('ttag').hidden=true;
+drawSnd();setTitle();
 function begin(d){play(true);if(d&&d.playing)$('title').classList.remove('on');if(d&&d.names){showNames();$('nmMe').value=d.names[0];$('nmFr').value=d.names[1]}requestAnimationFrame(frame)}
 // If the page is updated while someone is playing on claude.ai, carry on from the same place
 const hot=window.claude&&window.claude.hot;
