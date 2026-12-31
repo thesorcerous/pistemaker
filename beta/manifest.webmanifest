@@ -1,0 +1,16 @@
+{
+  "id": "/pistemaker/beta/",
+  "name": "My Ski Run (test)",
+  "short_name": "Ski Test",
+  "description": "Test version of the piste basher and skiing puzzle game on hexagons.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#5cb6ee",
+  "theme_color": "#123f6d",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}
