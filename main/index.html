@@ -117,15 +117,19 @@ header{display:flex;align-items:center;gap:10px;padding:7px 12px;background:var(
 <body>
 <noscript><div style="position:fixed;left:0;right:0;bottom:0;z-index:99;background:#b00020;color:#fff;padding:14px;font:16px sans-serif">This game needs JavaScript.</div></noscript>
 <script>
-/* If anything stops the game, say so on screen (plain old JavaScript so even very old browsers run it). */
+/* If anything stops the game, say so on screen (plain old JavaScript so even very old browsers run it).
+ A mistake in the game always comes with a line number. An error without one is from something else, such as Safari itself or an
+ extension in the browser. Safari calls it "Script error." It does the game no harm, so nothing is said about it. */
 (function(){
  var shown=0;
- window.onerror=function(m,s,l,c){
+ function show(t){
   if(shown>2)return;shown++;
   var d=document.createElement('div');
   d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#b00020;color:#fff;padding:10px 14px;border-radius:12px;font:15px/1.35 sans-serif';
-  d.textContent='Error: '+m+' (line '+l+(c?':'+c:'')+'). Please send a photo of this.';(document.body||document.documentElement).appendChild(d);
- };
+  d.textContent=t+' Please send a photo of this, then tap it to close.';d.onclick=function(){d.parentNode.removeChild(d)};(document.body||document.documentElement).appendChild(d);
+ }
+ window.onerror=function(m,s,l,c){if(l)show('Error: '+m+' (line '+l+(c?':'+c:'')+').')};
+ window.addEventListener('load',function(){setTimeout(function(){if(!window.__ski&&!shown)show('The game did not start. ('+navigator.userAgent+')')},2500)});
 })();
 </script>
 <div id="app">
